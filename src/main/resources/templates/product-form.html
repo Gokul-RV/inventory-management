@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Product Details - Inventory System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="form-container">
+        <h2 style="text-align: center; color: var(--primary);" th:text="${product.id == null} ? 'Add New Product' : 'Edit Product'">Product Details</h2>
+        <form th:action="@{/products/save}" th:object="${product}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" th:field="*{name}" required>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <input type="text" th:field="*{category}" required>
+            </div>
+            <div class="form-group">
+                <label>Price ($)</label>
+                <input type="number" step="0.01" th:field="*{price}" required>
+            </div>
+            <div class="form-group">
+                <label>Initial Quantity</label>
+                <input type="number" th:field="*{quantity}" required>
+            </div>
+            <div class="form-group">
+                <label>Supplier Name</label>
+                <input type="text" th:field="*{supplierName}" required>
+            </div>
+            <div class="form-group">
+                <label>Low Stock Threshold</label>
+                <input type="number" th:field="*{lowStockThreshold}">
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Product</button>
+                <a th:href="@{/dashboard}" class="btn btn-accent" style="flex: 1; text-align: center;">Cancel</a>
+            </div>
+        </form>
+
+        <div th:if="${product.id != null}" style="margin-top: 2rem; border-top: 1px solid #eee; padding-top: 1rem;">
+            <h3>Update Stock</h3>
+            <form th:action="@{/products/update-stock}" method="post" style="display: flex; gap: 0.5rem;">
+                <input type="hidden" name="id" th:value="${product.id}">
+                <input type="number" name="change" placeholder="Qty" style="width: 80px; padding: 0.5rem;" required>
+                <select name="type" style="padding: 0.5rem; border-radius: 0.25rem;">
+                    <option value="PURCHASE">Stock In (Purchase)</option>
+                    <option value="SALE">Stock Out (Sale)</option>
+                </select>
+                <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Dashboard - Inventory System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <h1 style="margin: 0; font-size: 1.5rem;">📦 InventoryMaster</h1>
+        </div>
+        <div class="nav-links">
+            <span sec:authentication="name">User</span>
+            <a th:href="@{/logout}" class="btn btn-accent" style="margin-left: 1rem;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3>Total Products</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: var(--primary);" th:text="${totalProducts}">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Stock</h3>
+                <p style="font-size: 2rem; font-weight: bold; color: var(--secondary);" th:text="${totalStock}">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Low Stock Alerts</h3>
+                <p class="low-stock" style="font-size: 2rem;" th:text="${lowStock.size()}">0</p>
+            </div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2>Inventory Records</h2>
+            <div>
+                <input type="text" id="searchInput" placeholder="Search products..." style="padding: 0.5rem; border-radius: 0.5rem; border: 1px solid #ccc;">
+                <a th:href="@{/products/add}" class="btn btn-primary">Add Product</a>
+            </div>
+        </div>
+
+        <div class="table-container" id="productList">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Supplier</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="product : ${products}">
+                        <td th:text="${product.id}">1</td>
+                        <td th:text="${product.name}">Product</td>
+                        <td th:text="${product.category}">Category</td>
+                        <td th:text="'$' + ${product.price}">$0</td>
+                        <td th:text="${product.quantity}" th:class="${product.quantity <= product.lowStockThreshold} ? 'low-stock' : ''">0</td>
+                        <td th:text="${product.supplierName}">Supplier</td>
+                        <td>
+                            <a th:href="@{/products/edit/{id}(id=${product.id})}" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Edit</a>
+                            <a th:href="@{/products/delete/{id}(id=${product.id})}" class="btn btn-accent" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;" onclick="return confirm('Are you sure?')">Delete</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2 style="margin-top: 3rem;">Recent Transactions</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Type</th>
+                        <th>Quantity</th>
+                        <th>Total Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="tx : ${transactions}">
+                        <td th:text="${#temporals.format(tx.timestamp, 'yyyy-MM-dd HH:mm')}">Date</td>
+                        <td th:text="${tx.product.name}">Product</td>
+                        <td th:text="${tx.type}" th:style="${tx.type == 'SALE'} ? 'color: var(--accent)' : 'color: var(--success)'">Type</td>
+                        <td th:text="${tx.quantityChange}">0</td>
+                        <td th:text="'$' + ${tx.totalPrice}">$0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            $('#searchInput').on('keyup', function() {
+                let query = $(this).val();
+                $.get('/search?query=' + query, function(data) {
+                    $('#productList').html(data);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
